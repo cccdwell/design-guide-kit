@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<!-- Social-preview / OG card for the repo. Render at 1280x640 → docs/og-image.png.
+     Reproduce: open in a browser at 1280x640, or headless-screenshot this file. -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --bg: #14110f; --surface: #1e1a17; --border: #2c2722;
+    --textPrimary: #f5efe6; --textSecondary: #a89e92; --textMuted: #8f857a;
+    --primary: #e8915b; --accent: #6b9b8a;
+  }
+  body { width: 1280px; height: 640px; overflow: hidden; background: var(--bg);
+    font-family: 'Inter', sans-serif; color: var(--textPrimary); }
+  .card { position: relative; width: 1280px; height: 640px; display: flex;
+    background:
+      radial-gradient(900px 520px at 88% -10%, rgba(232,145,91,0.16), transparent 60%),
+      radial-gradient(700px 500px at 8% 120%, rgba(107,155,138,0.10), transparent 60%),
+      var(--bg);
+    overflow: hidden; }
+  /* faint film grain */
+  .card::after { content: ""; position: absolute; inset: 0; opacity: .04; pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+
+  /* ── Left: copy ── */
+  .left { width: 620px; padding: 72px 0 72px 76px; display: flex; flex-direction: column;
+    justify-content: center; gap: 26px; position: relative; z-index: 2; }
+  .eyebrow { display: flex; align-items: center; gap: 11px; font-family: 'JetBrains Mono', monospace;
+    font-size: 14px; letter-spacing: .2em; text-transform: uppercase; color: var(--textMuted); }
+  .eyebrow .dot { width: 26px; height: 26px; flex: none; }
+  h1 { font-family: 'Fraunces', serif; font-weight: 600; font-size: 64px; line-height: 1.02;
+    letter-spacing: -0.025em; color: var(--textPrimary); }
+  .tag { font-size: 23px; line-height: 1.5; color: var(--textSecondary); max-width: 500px; }
+  .flow { display: flex; align-items: center; gap: 12px; margin-top: 6px; flex-wrap: wrap; }
+  .step { font-family: 'JetBrains Mono', monospace; font-size: 14.5px; color: var(--textPrimary);
+    background: var(--surface); border: 1px solid var(--border); border-radius: 999px;
+    padding: 9px 16px; }
+  .arrow { color: var(--primary); font-size: 16px; }
+  .foot { margin-top: 10px; font-family: 'JetBrains Mono', monospace; font-size: 13px;
+    letter-spacing: .12em; text-transform: uppercase; color: var(--textMuted); }
+
+  /* ── Right: a stacked "deck" of two real outputs ── */
+  .right { position: absolute; right: -36px; top: 0; bottom: 0; width: 720px; z-index: 1; }
+  .shot { position: absolute; border-radius: 14px; border: 1px solid var(--border);
+    box-shadow: 0 40px 90px rgba(0,0,0,.55); overflow: hidden; background: var(--surface); }
+  .shot img { display: block; width: 100%; height: auto; }
+  .shot.guide { width: 560px; top: 96px; left: 40px; transform: rotate(-4deg); }
+  .shot.wire  { width: 560px; top: 300px; left: 150px; transform: rotate(4deg); }
+  .badge { position: absolute; z-index: 3; font-family: 'JetBrains Mono', monospace; font-size: 12px;
+    letter-spacing: .14em; text-transform: uppercase; color: var(--bg); background: var(--primary);
+    border-radius: 999px; padding: 6px 12px; font-weight: 600; }
+  .badge.b1 { top: 86px; left: 70px; }
+  .badge.b2 { top: 506px; left: 470px; background: var(--accent); }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="left">
+      <div class="eyebrow">
+        <svg class="dot" viewBox="0 0 24 24" fill="none" stroke="#e8915b" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 12V6.5"/></svg>
+        Open source · MIT
+      </div>
+      <h1>design-<br/>guide-kit</h1>
+      <div class="tag">Turn a product idea into a build plan your AI coding agent can actually execute.</div>
+      <div class="flow">
+        <span class="step">Design guide</span><span class="arrow">→</span>
+        <span class="step">Wireframes</span><span class="arrow">→</span>
+        <span class="step">Handoff</span>
+      </div>
+      <div class="foot">Works with Claude Code · Cursor · Cline</div>
+    </div>
+
+    <div class="right">
+      <div class="shot guide"><img src="screenshots/design-guide.png" alt="" /></div>
+      <div class="shot wire"><img src="screenshots/wireframe-desktop.png" alt="" /></div>
+      <div class="badge b1">Design guide</div>
+      <div class="badge b2">Wireframes</div>
+    </div>
+  </div>
+</body>
+</html>
