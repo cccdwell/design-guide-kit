@@ -1,0 +1,6 @@
+# Vendored third-party libraries — collapse in diffs and exclude from language stats
+templates/lib/** linguist-vendored
+examples/*/lib/** linguist-vendored
+
+# Screenshots are binary
+*.png binary

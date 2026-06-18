@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<!-- Title leads with the product name. The translator derives the project name from here. -->
+<title>Your Product — Wireframes</title>
+
+<!-- React + Babel vendored locally in ./lib/ — renders offline, no CDN. Keep the lib/ folder next to this file. -->
+<script src="./lib/react.production.min.js"></script>
+<script src="./lib/react-dom.production.min.js"></script>
+<script src="./lib/babel.min.js"></script>
+<script>
+  /* REQUIRED: force Babel's CLASSIC JSX runtime. Modern @babel/standalone defaults the
+     React preset to the *automatic* runtime, which emits `import {jsx} from "react/jsx-runtime"`
+     — an ESM import that can't run in an inline script → "Cannot use import statement outside
+     a module" → blank page. Classic runtime compiles JSX to React.createElement (global React). */
+  Babel.registerPreset('react-classic', { presets: [[Babel.availablePresets['react'], { runtime: 'classic' }]] });
+</script>
+
+<!-- Fonts from the approved design guide, loaded here. Replace with your guide's fonts. -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+<style>
+  /* ── Global reset ── */
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  /* Colors & fonts come ONLY from the C/F tokens, projected to CSS vars by the script
+     below. Never hardcode a hex or font here — reference var(--token). The literal
+     fallbacks are pre-paint defaults; editing C/F (one place) reskins everything. */
+  body { background: var(--bg, #0e0c0b); color: var(--textPrimary, #f5efe6);
+    font-family: var(--font-body, 'Inter', sans-serif); min-height: 100vh; }
+  button { font: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+
+  /* ── Signature classes (recreate the ones your design guide defines) ── */
+  .card { border-radius: 16px; transition: transform .2s ease, box-shadow .2s ease; }
+  .card:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(0,0,0,.35); }
+
+  @keyframes fadeInUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  .fade-in-up { animation: fadeInUp .4s ease-out both; }
+
+  /* ── Review switcher rail (harness only — stripped at handoff) ──
+     HARD RULE: presentation nav is ALWAYS a LEFT SIDEBAR, never a top bar.
+     Format it like an editorial TOC: brand lockup, leading-zero numbered
+     items on a baseline gutter, 8-point rhythm, refined states. */
+  .switcher { position: fixed; top: 0; left: 0; bottom: 0; width: 240px; z-index: 50;
+    counter-reset: screen; overflow-y: auto;
+    padding: 32px 16px; background: color-mix(in srgb, var(--bg) 92%, transparent);
+    backdrop-filter: blur(8px); border-right: 1px solid var(--border); }
+  .switcher .rail-brand { display: flex; align-items: center; gap: 10px; margin-bottom: 32px; }
+  .switcher .rail-brand .name { font-family: var(--font-heading); font-size: 22px; font-weight: 600;
+    letter-spacing: -0.02em; color: var(--textPrimary); line-height: 1; }
+  .switcher .rail-brand .eyebrow { font-family: var(--font-mono); font-size: 10px;
+    letter-spacing: .18em; text-transform: uppercase; color: var(--textMuted); margin-top: 4px; }
+  .switcher .rail-label { display: block; font-family: var(--font-mono); font-size: 10px;
+    letter-spacing: .18em; text-transform: uppercase; color: var(--textSecondary); margin-bottom: 10px; }
+  .switcher .screen-btn { display: flex; align-items: baseline; gap: 12px; width: 100%; text-align: left;
+    padding: 8px 12px; border-radius: 8px; font-size: 13.5px; color: var(--textSecondary);
+    border-left: 2px solid transparent;
+    transition: background .18s ease, color .18s ease, border-color .18s ease; }
+  .switcher .screen-btn::before { counter-increment: screen;
+    content: counter(screen, decimal-leading-zero);
+    font-family: var(--font-mono); font-size: 11px; color: var(--textMuted); flex: none; }
+  .switcher .screen-btn:hover { background: var(--surface); color: var(--textPrimary); }
+  .switcher .screen-btn[data-active="true"] { background: color-mix(in srgb, var(--primary) 12%, transparent);
+    color: var(--textPrimary); border-left-color: var(--primary); }
+  .switcher .screen-btn[data-active="true"]::before { color: var(--primary); }
+  /* The stage holds the screens; left margin clears the fixed rail. */
+  .stage { margin-left: 240px; }
+</style>
+</head>
+<body>
+<!-- React replaces this on load. If this message stays, you're viewing the source (not a browser),
+     or the sibling lib/ folder is missing. Keep this fallback in every wireframe. -->
+<div id="root">
+  <div style="max-width:520px;margin:18vh auto;padding:0 24px;text-align:center;font-family:var(--font-body,sans-serif);color:var(--textSecondary,#a89e92)">
+    <div style="font-size:22px;color:var(--textPrimary,#f5efe6);margin-bottom:10px">Loading wireframes…</div>
+    <div style="font-size:14px;line-height:1.6">If this message doesn't disappear: open this file in a <strong>web browser</strong> by double-clicking it, and keep the <code>lib/</code> folder next to it. No internet needed.</div>
+  </div>
+</div>
+<noscript><div style="text-align:center;padding:48px;color:var(--textSecondary,#a89e92);font-family:sans-serif">Enable JavaScript and open this file in a web browser to view the wireframes.</div></noscript>
+
+<script type="text/babel" data-presets="react-classic">
+// ════════════════════════════════════════════════════════════
+// DESIGN TOKENS — the SINGLE source of truth, transcribed VERBATIM from the
+// design guide. Reference them everywhere (JSX uses C.*/F.*; the <style> chrome
+// uses var(--token), fed by the projection below). Never hardcode a hex or font.
+// Change C/F and the whole wireframe reskins — structure stays, brand swaps.
+// ════════════════════════════════════════════════════════════
+
+// C — Colors (required)
+const C = {
+  bg:            "#0e0c0b",
+  surface:       "#1e1a17",
+  border:        "#2c2722",
+  textPrimary:   "#f5efe6",
+  textSecondary: "#a89e92",
+  textMuted:     "#8f857a",
+  primary:       "#e8915b",
+  primaryHover:  "#f0a572",
+  accent:        "#6b9b8a",
+  success:       "#6b9b8a",
+  warning:       "#e8b15b",
+  error:         "#d4684f",
+};
+
+// F — Fonts (required)
+const F = {
+  heading: "'Fraunces', serif",
+  body:    "'Inter', sans-serif",
+  mono:    "'JetBrains Mono', monospace",
+};
+
+// ── Project tokens → CSS custom properties ──────────────────────────────────
+// This makes C/F the SINGLE source of truth: the <style> chrome (rail, body)
+// reads var(--token), the JSX reads C.*/F.*. Change C/F above and the whole
+// wireframe reskins — no hardcoded colors/fonts anywhere else.
+const _root = document.documentElement;
+Object.entries(C).forEach(([k, v]) => _root.style.setProperty('--' + k, v));
+_root.style.setProperty('--font-heading', F.heading);
+_root.style.setProperty('--font-body',    F.body);
+_root.style.setProperty('--font-mono',    F.mono);
+
+// Need a second palette (sub-brand / marketing accents)? Add a `const G = {…}`
+// object here with the same shape. See system/conventions.md §2.
+// (Don't leave it commented out — the translator reads commented token objects too.)
+
+// ════════════════════════════════════════════════════════════
+// SCREEN REGISTRY — one entry per screen. The translator reads this.
+// id: kebab-case unique · label: short description · group: for organizing.
+// ════════════════════════════════════════════════════════════
+const SCREENS = [
+  { id: "home",   label: "Home — the main screen", group: "Core" },
+  { id: "detail", label: "Detail — a single item", group: "Core" },
+];
+
+// ════════════════════════════════════════════════════════════
+// MOCK DATA — ALL_CAPS arrays become data.ts. Use realistic content.
+// ════════════════════════════════════════════════════════════
+const ITEMS = [
+  { id: 1, title: "First real item",  meta: "Today · 2:14pm", tag: "Active" },
+  { id: 2, title: "Second real item", meta: "Today · 9:03am", tag: "Done" },
+  { id: 3, title: "Third real item",  meta: "Yesterday",      tag: "Active" },
+];
+
+// ════════════════════════════════════════════════════════════
+// SHARED COMPONENTS — build these once, compose them in every screen.
+// ════════════════════════════════════════════════════════════
+
+/** Review-note callout. STRIPPED at handoff — never put product copy here. */
+function Annotation({ children }) {
+  return (
+    <div style={{
+      background: 'rgba(232,145,91,0.10)', border: `1px solid rgba(232,145,91,0.35)`,
+      borderRadius: 8, padding: '8px 12px', margin: '8px 16px',
+      fontSize: 12, color: C.textSecondary, fontFamily: F.mono,
+    }}>
+      <span style={{ marginRight: 6 }}>ⓘ</span>{children}
+    </div>
+  );
+}
+
+/** Phone bezel + status bar for mobile screens. Skip for desktop layouts. */
+function PhoneFrame({ children }) {
+  return (
+    <div style={{ display: 'flex', justifyContent: 'center', padding: '24px 0' }}>
+      <div style={{
+        width: 375, minHeight: 760, background: C.bg, borderRadius: 40,
+        border: `8px solid #000`, boxShadow: '0 24px 60px rgba(0,0,0,.5)',
+        overflow: 'hidden', position: 'relative', display: 'flex', flexDirection: 'column',
+      }}>
+        {/* status bar */}
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+          padding: '12px 20px 4px', fontSize: 13, color: C.textPrimary, fontFamily: F.mono }}>
+          <span>9:41</span><span>●●● ▮</span>
+        </div>
+        <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>{children}</div>
+      </div>
+    </div>
+  );
+}
+
+/** Product's REAL navigation. This SHIPS — distinct from the review switcher above. */
+function TabBar({ active }) {
+  const tabs = [ { id: 'home', label: 'Home' }, { id: 'detail', label: 'Items' } ];
+  return (
+    <div style={{ display: 'flex', borderTop: `1px solid ${C.border}`, background: C.surface }}>
+      {tabs.map(t => (
+        <div key={t.id} style={{ flex: 1, textAlign: 'center', padding: '12px 0',
+          fontSize: 12, color: active === t.id ? C.primary : C.textMuted }}>
+          {t.label}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// ════════════════════════════════════════════════════════════
+// SCREENS — one `function {PascalCaseId}Page()` per SCREENS entry.
+// Use {/* ─── Section ─── */} comments; the translator harvests them.
+// ════════════════════════════════════════════════════════════
+
+function HomePage() {
+  return (
+    <PhoneFrame>
+      {/* ─── Header ─── */}
+      <div style={{ padding: '8px 16px 16px' }}>
+        <h1 style={{ fontFamily: F.heading, fontSize: 28, fontWeight: 600, color: C.textPrimary }}>
+          Good morning
+        </h1>
+        <p style={{ color: C.textSecondary, fontSize: 14, marginTop: 4 }}>3 items today</p>
+      </div>
+
+      {/* ─── Item list ─── */}
+      <div style={{ flex: 1, padding: '0 16px', display: 'flex', flexDirection: 'column', gap: 10 }}>
+        {ITEMS.map(item => (
+          <div key={item.id} className="card" style={{ background: C.surface, padding: 16,
+            border: `1px solid ${C.border}`, display: 'flex', justifyContent: 'space-between' }}>
+            <div>
+              <div style={{ color: C.textPrimary, fontWeight: 500 }}>{item.title}</div>
+              <div style={{ color: C.textMuted, fontSize: 12, marginTop: 2 }}>{item.meta}</div>
+            </div>
+            <span style={{ alignSelf: 'center', fontSize: 11, color: C.accent,
+              fontFamily: F.mono }}>{item.tag}</span>
+          </div>
+        ))}
+      </div>
+
+      <TabBar active="home" />
+    </PhoneFrame>
+  );
+}
+
+function DetailPage() {
+  const item = ITEMS[0];
+  return (
+    <PhoneFrame>
+      {/* ─── Header with back ─── */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '8px 16px 16px' }}>
+        <button style={{ color: C.textSecondary, fontSize: 20 }}>←</button>
+        <h1 style={{ fontFamily: F.heading, fontSize: 22, fontWeight: 600, color: C.textPrimary }}>
+          {item.title}
+        </h1>
+      </div>
+
+      {/* ─── Body ─── */}
+      <div style={{ flex: 1, padding: '0 16px' }}>
+        <div className="card" style={{ background: C.surface, padding: 20, border: `1px solid ${C.border}` }}>
+          <p style={{ color: C.textSecondary, fontSize: 15, lineHeight: 1.6 }}>
+            Real, plausible detail content goes here — not lorem ipsum.
+          </p>
+        </div>
+        <Annotation>This screen is reached by tapping an item on Home. Back returns to the list.</Annotation>
+      </div>
+
+      {/* ─── Primary action ─── */}
+      <div style={{ padding: 16 }}>
+        <button style={{ width: '100%', padding: 14, borderRadius: 12, background: C.primary,
+          color: C.bg, fontWeight: 600 }}>Mark done</button>
+      </div>
+    </PhoneFrame>
+  );
+}
+
+// ════════════════════════════════════════════════════════════
+// REVIEW HARNESS — switcher to flip between screens. STRIPPED at handoff.
+// ════════════════════════════════════════════════════════════
+function WireframeApp() {
+  const [active, setActive] = React.useState(SCREENS[0].id);
+  return (
+    <div>
+      {/* LEFT SIDEBAR rail — presentation nav (never a top bar). Stripped at handoff. */}
+      <nav className="switcher">
+        <div className="rail-brand">
+          <svg className="mark" width="26" height="26" viewBox="0 0 24 24" fill="none"
+            stroke={C.primary} strokeWidth="1.8" strokeLinecap="round">
+            <circle cx="12" cy="12" r="9" /><path d="M12 12V6.5" />
+          </svg>
+          <div>
+            <div className="name">Your Product</div>
+            <div className="eyebrow">Wireframes</div>
+          </div>
+        </div>
+        <span className="rail-label">Screens</span>
+        {SCREENS.map(s => (
+          <button key={s.id} className="screen-btn" data-active={active === s.id}
+            onClick={() => setActive(s.id)} title={s.label}>
+            {s.label.split('—')[0].trim()}
+          </button>
+        ))}
+      </nav>
+      <div className="stage">
+        <div className="fade-in-up" key={active}>
+          {active === 'home'   && <HomePage />}
+          {active === 'detail' && <DetailPage />}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<WireframeApp />);
+</script>
+</body>
+</html>

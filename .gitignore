@@ -1,0 +1,19 @@
+# OS / editor cruft
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+
+# Node
+node_modules/
+npm-debug.log*
+
+# Backups the pipeline produces during iteration
+*.backup.html
+*.backup-*.html
+claude-code-package.backup-*/
+
+# Local scratch
+/tmp/
+*.local

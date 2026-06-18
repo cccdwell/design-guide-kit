@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Tempo — Design Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<script>
+/* ──────────────────────────────────────────────────────────────────────────
+   LOCKED DESIGN TOKENS — single source of truth.
+   Stage 2 (wireframes) transcribes this object verbatim into its `C` token map.
+   ────────────────────────────────────────────────────────────────────────── */
+const C = {
+  bg:           "#14110f",  // warm near-black — the desk at dusk
+  surface:      "#1e1a17",  // raised cards & sheets
+  surfaceHover: "#28231e",  // hover / pressed surface
+  border:       "#2c2722",  // hairline separators
+  textPrimary:  "#f5efe6",  // warm paper white
+  textSecondary:"#a89e92",  // muted clay
+  textMuted:    "#8f857a",  // captions, timestamps
+  primary:      "#e8915b",  // terracotta / amber — the single warm accent
+  primaryHover: "#f0a572",
+  accent:       "#6b9b8a",  // sage green — quiet secondary
+  accentHover:  "#7fab9a",
+  success:      "#6b9b8a",  // calm completion — never a victory green
+  warning:      "#e8b15b",
+  error:        "#d4684f",
+};
+const F = {
+  heading: "'Fraunces', Georgia, serif",
+  body:    "'Inter', system-ui, sans-serif",
+  mono:    "'JetBrains Mono', ui-monospace, monospace",
+};
+</script>
+<style>
+  /* ── RESET & BASE ──────────────────────────────────────────────────────── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg:#14110f; --surface:#1e1a17; --surfaceHover:#28231e; --border:#2c2722;
+    --textPrimary:#f5efe6; --textSecondary:#a89e92; --textMuted:#8f857a;
+    --primary:#e8915b; --primaryHover:#f0a572; --accent:#6b9b8a; --accentHover:#7fab9a;
+    --success:#6b9b8a; --warning:#e8b15b; --error:#d4684f;
+    /* radius scale */
+    --r-compact:12px; --r-standard:16px; --r-featured:22px; --r-pill:999px;
+    /* spacing scale: 4 / 8 / 12 / 16 / 24 / 32 / 48 */
+    --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s6:24px; --s8:32px; --s12:48px;
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--textPrimary);
+    font-family: 'Inter', system-ui, sans-serif;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    /* faint film grain + dusk warmth, layered over the near-black base */
+    background-image:
+      radial-gradient(140% 120% at 50% -10%, rgba(232,145,91,0.06), transparent 55%),
+      radial-gradient(100% 90% at 90% 110%, rgba(107,155,138,0.05), transparent 60%);
+    background-attachment: fixed;
+  }
+  h1,h2,h3,h4 { font-family: 'Fraunces', Georgia, serif; font-weight: 500; line-height: 1.15; letter-spacing: -0.01em; }
+  a { color: inherit; text-decoration: none; }
+  ::selection { background: rgba(232,145,91,0.25); }
+
+  /* ── LAYOUT SHELL ──────────────────────────────────────────────────────── */
+  .layout { display: grid; grid-template-columns: 248px minmax(0,1fr); max-width: 1240px; margin: 0 auto; }
+  .content { padding: 0 var(--s8) var(--s12); min-width: 0; }
+  @media (max-width: 880px) {
+    .layout { grid-template-columns: 1fr; }
+    .toc { display: none; }
+    .content { padding: 0 var(--s4) var(--s12); }
+  }
+
+  /* ── TABLE OF CONTENTS ─────────────────────────────────────────────────── */
+  .toc {
+    position: sticky; top: 0; align-self: start; height: 100vh; overflow-y: auto;
+    padding: var(--s8) var(--s4) var(--s8) var(--s8);
+    border-right: 1px solid var(--border);
+  }
+  .toc .brand { display:flex; align-items:center; gap:10px; margin-bottom: var(--s8); }
+  .toc .brand .mark { width: 30px; height: 30px; flex: none; }
+  .toc .brand .name { font-family:'Fraunces',serif; font-size: 22px; font-weight: 600; letter-spacing:-0.02em; }
+  .toc ol { list-style: none; counter-reset: toc; display: flex; flex-direction: column; gap: 2px; }
+  .toc li a {
+    counter-increment: toc; display: flex; gap: 12px; align-items: baseline;
+    padding: 7px 12px; border-radius: var(--r-compact);
+    color: var(--textSecondary); font-size: 13.5px; transition: all .18s ease;
+  }
+  .toc li a::before { content: counter(toc,decimal-leading-zero); font-family:'JetBrains Mono',monospace; font-size: 11px; color: var(--textMuted); }
+  .toc li a:hover { background: var(--surface); color: var(--textPrimary); }
+
+  /* ── SECTIONS ──────────────────────────────────────────────────────────── */
+  section { padding-top: var(--s12); scroll-margin-top: 24px; }
+  .sec-head { display:flex; align-items:baseline; gap: var(--s4); margin-bottom: var(--s6); }
+  .sec-num { font-family:'JetBrains Mono',monospace; font-size: 13px; color: var(--primary); padding-top: 4px; }
+  .sec-head h2 { font-size: clamp(26px, 3.4vw, 34px); }
+  .sec-sub { color: var(--textSecondary); max-width: 62ch; margin-top: 6px; font-size: 15px; }
+
+  /* ── REUSABLE PRIMITIVES ───────────────────────────────────────────────── */
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-featured); padding: var(--s6); }
+  .grid { display: grid; gap: var(--s4); }
+  .eyebrow { font-family:'JetBrains Mono',monospace; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--textMuted); }
+  .pill { display:inline-flex; align-items:center; gap:6px; border-radius: var(--r-pill); padding: 5px 12px; font-size: 12.5px; font-weight: 500; }
+
+  /* ── BUTTONS ───────────────────────────────────────────────────────────── */
+  .btn { font-family:'Inter',sans-serif; font-weight: 600; font-size: 15px; border: none; cursor: pointer;
+    border-radius: var(--r-pill); padding: 13px 26px; transition: all .2s ease; min-height: 48px; }
+  .btn-primary { background: var(--primary); color: #1a120c; }
+  .btn-primary:hover { background: var(--primaryHover); transform: translateY(-1px); box-shadow: 0 8px 24px rgba(232,145,91,0.28); }
+  .btn-ghost { background: transparent; color: var(--textPrimary); border: 1px solid var(--border); }
+  .btn-ghost:hover { background: var(--surfaceHover); border-color: var(--textMuted); }
+  .btn-quiet { background: var(--surfaceHover); color: var(--textSecondary); }
+  .btn-quiet:hover { color: var(--textPrimary); }
+  .btn[disabled] { opacity: .4; cursor: not-allowed; transform:none; box-shadow:none; }
+
+  /* ── COVER ─────────────────────────────────────────────────────────────── */
+  .cover { grid-column: 1 / -1; min-height: 92vh; display: flex; flex-direction: column; justify-content: center;
+    padding: var(--s12) clamp(24px,7vw,96px); position: relative; overflow: hidden; }
+  .cover::after { /* soft dusk glow behind the title */
+    content:""; position:absolute; inset:0; pointer-events:none;
+    background: radial-gradient(60% 50% at 30% 35%, rgba(232,145,91,0.10), transparent 60%);
+  }
+  .cover .inner { position: relative; z-index: 1; max-width: 760px; }
+  .cover h1 { font-size: clamp(56px, 11vw, 132px); font-weight: 600; letter-spacing: -0.04em; line-height: .92; }
+  .cover h1 em { font-style: italic; color: var(--primary); }
+  .cover .tag { font-size: clamp(18px,2.4vw,24px); color: var(--textSecondary); margin-top: var(--s6); max-width: 30ch; }
+  .cover .meta { display:flex; gap: var(--s6); flex-wrap: wrap; margin-top: var(--s12); font-size: 13px; color: var(--textMuted); }
+  .cover .meta b { display:block; color: var(--textPrimary); font-weight: 600; font-size: 15px; margin-top: 2px; }
+  .cover .dialhero { position:absolute; right: -120px; top: 50%; transform: translateY(-50%); opacity: .5; z-index:0; }
+  @media (max-width: 880px){ .cover .dialhero{ display:none; } }
+
+  /* ── SWATCHES ──────────────────────────────────────────────────────────── */
+  .swatches { display:grid; grid-template-columns: repeat(auto-fill, minmax(168px,1fr)); gap: var(--s3); }
+  .swatch { border:1px solid var(--border); border-radius: var(--r-standard); overflow:hidden; background: var(--surface); }
+  .swatch .chip { height: 76px; }
+  .swatch .body { padding: 12px 14px; }
+  .swatch .nm { font-weight:600; font-size: 14px; }
+  .swatch .hx { font-family:'JetBrains Mono',monospace; font-size: 12px; color: var(--textSecondary); margin-top:2px; }
+  .swatch .use { font-size: 12px; color: var(--textMuted); margin-top: 6px; line-height:1.45; }
+
+  /* ── PRINCIPLES ────────────────────────────────────────────────────────── */
+  .principles { display:grid; grid-template-columns: repeat(auto-fit, minmax(240px,1fr)); gap: var(--s4); }
+  .principle .ic { width:44px; height:44px; border-radius: var(--r-compact); background: var(--surfaceHover);
+    display:flex; align-items:center; justify-content:center; margin-bottom: var(--s4); }
+  .principle h3 { font-size: 19px; margin-bottom: 6px; }
+  .principle p { color: var(--textSecondary); font-size: 14px; }
+
+  /* ── TYPE SPECIMEN ─────────────────────────────────────────────────────── */
+  .typerow { display:flex; align-items:baseline; gap: var(--s6); padding: var(--s4) 0; border-bottom:1px solid var(--border); flex-wrap:wrap; }
+  .typerow .lbl { font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--textMuted); width: 120px; flex:none; }
+  .typerow .spec { flex:1; min-width:0; }
+
+  /* ── SPACING DEMO ──────────────────────────────────────────────────────── */
+  .spacerow { display:flex; align-items:center; gap: var(--s4); padding: 8px 0; }
+  .spacebar { background: var(--primary); height: 16px; border-radius: 4px; }
+  .spacerow .val { font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--textSecondary); width: 90px; }
+  .spacerow .ctx { font-size:13px; color:var(--textMuted); }
+
+  /* ── RADIUS / SHADOW DEMO ──────────────────────────────────────────────── */
+  .radius-demo { display:flex; gap: var(--s4); flex-wrap:wrap; }
+  .radius-box { width: 96px; height: 96px; background: var(--surfaceHover); border:1px solid var(--border);
+    display:flex; align-items:flex-end; justify-content:center; padding:8px; font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--textSecondary); }
+
+  /* ── COMPONENT SPECIMENS ───────────────────────────────────────────────── */
+  .specgrid { display:grid; grid-template-columns: repeat(auto-fit, minmax(280px,1fr)); gap: var(--s4); align-items:start; }
+  .specgrid .card h3 { font-size: 15px; margin-bottom: var(--s4); color: var(--textSecondary); font-family:'JetBrains Mono',monospace; font-weight:400; font-size:11px; letter-spacing:.1em; text-transform:uppercase; }
+  .input { width:100%; background: var(--bg); border:1px solid var(--border); border-radius: var(--r-compact);
+    padding: 13px 14px; color: var(--textPrimary); font-family:'Inter'; font-size:15px; min-height:48px; }
+  .input:focus { outline:none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(232,145,91,0.16); }
+  .input::placeholder { color: var(--textMuted); }
+  .badge { display:inline-flex; align-items:center; gap:5px; border-radius: var(--r-pill); padding:4px 11px; font-size:12px; font-weight:500; }
+  .badge-sage { background: rgba(107,155,138,0.16); color: var(--accent); }
+  .badge-amber { background: rgba(232,145,91,0.16); color: var(--primary); }
+  .badge-muted { background: var(--surfaceHover); color: var(--textSecondary); }
+
+  /* small live timer dial (component demo) */
+  .dial-demo { display:flex; justify-content:center; }
+
+  /* ── PHONE FRAMES ──────────────────────────────────────────────────────── */
+  .phones { display:grid; grid-template-columns: repeat(auto-fit, minmax(300px, 375px)); gap: var(--s12) var(--s8); justify-content: center; }
+  .phone-wrap { display:flex; flex-direction:column; gap: var(--s4); }
+  .phone {
+    width: 375px; max-width: 100%; height: 760px; background: var(--bg);
+    border-radius: 44px; border: 1px solid var(--border);
+    box-shadow: 0 2px 0 rgba(255,255,255,0.03) inset, 0 40px 80px -30px rgba(0,0,0,0.75), 0 0 0 11px #0c0a09, 0 0 0 12px #25201b;
+    position: relative; overflow: hidden; display:flex; flex-direction:column;
+  }
+  .notch { position:absolute; top:0; left:50%; transform:translateX(-50%); width:128px; height:26px; background:#0c0a09; border-radius: 0 0 16px 16px; z-index: 5; }
+  .statusbar { display:flex; justify-content:space-between; align-items:center; padding: 14px 26px 4px; font-size:13px; font-weight:600; color: var(--textPrimary); z-index:4; }
+  .statusbar .icons { display:flex; gap:6px; align-items:center; }
+  .screen { flex:1; display:flex; flex-direction:column; overflow:hidden; }
+  .screen-scroll { flex:1; overflow:hidden; padding: var(--s4) var(--s6) 0; }
+  .scr-cap { font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--textMuted); letter-spacing:.08em; }
+  .scr-cap b { color: var(--primary); font-weight: 500; }
+
+  /* in-screen tab bar */
+  .tabbar { display:flex; justify-content:space-around; padding: 10px 8px calc(10px + env(safe-area-inset-bottom)); border-top:1px solid var(--border); background: rgba(20,17,15,0.86); backdrop-filter: blur(12px); }
+  .tab { display:flex; flex-direction:column; align-items:center; gap:4px; font-size:10.5px; color: var(--textMuted); padding:6px 14px; border-radius: var(--r-compact); min-width:56px; }
+  .tab.active { color: var(--primary); }
+  .tab svg { width:22px; height:22px; }
+
+  /* screen content bits */
+  .topnav { display:flex; align-items:center; justify-content:space-between; padding: 4px 0 var(--s4); }
+  .topnav .h { font-family:'Fraunces',serif; font-size:24px; font-weight:600; }
+  .session-row { display:flex; align-items:center; gap: var(--s3); padding: 13px 0; border-bottom:1px solid var(--border); }
+  .session-row .ring { width:34px; height:34px; flex:none; }
+  .session-row .t { font-size:14.5px; font-weight:500; line-height:1.3; }
+  .session-row .m { font-size:12px; color:var(--textMuted); margin-top:2px; }
+  .session-row .dur { margin-left:auto; font-family:'JetBrains Mono',monospace; font-size:13px; color:var(--textSecondary); }
+  .daygroup { font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--textMuted); letter-spacing:.1em; text-transform:uppercase; margin: var(--s4) 0 2px; }
+
+  /* stats */
+  .stat-hero { font-family:'Fraunces',serif; font-size:46px; font-weight:600; letter-spacing:-0.02em; }
+  .bars { display:flex; align-items:flex-end; gap:10px; height:140px; margin: var(--s4) 0; }
+  .bar { flex:1; display:flex; flex-direction:column; align-items:center; gap:8px; justify-content:flex-end; height:100%; }
+  .bar .fill { width:100%; border-radius: 8px 8px 4px 4px; background: linear-gradient(180deg, var(--primary), rgba(232,145,91,0.45)); }
+  .bar .fill.dim { background: var(--surfaceHover); }
+  .bar .day { font-size:11px; color:var(--textMuted); }
+
+  /* annotations */
+  .annos { display:flex; flex-direction:column; gap:10px; }
+  .anno { display:flex; gap:10px; font-size:13px; color: var(--textSecondary); }
+  .anno .dot { width:8px; height:8px; border-radius:50%; background: var(--accent); margin-top:7px; flex:none; }
+  .anno b { color: var(--textPrimary); font-weight:600; }
+
+  /* rules list */
+  .rules { list-style:none; display:grid; gap:10px; }
+  .rules li { display:flex; gap:12px; padding: 14px 16px; background: var(--surface); border:1px solid var(--border); border-radius: var(--r-standard); font-size:14.5px; }
+  .rules li .k { font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:500; padding:3px 9px; border-radius: var(--r-pill); height:fit-content; flex:none; }
+  .k-always { background: rgba(107,155,138,0.16); color: var(--accent); }
+  .k-never { background: rgba(212,104,79,0.16); color: var(--error); }
+  .k-must { background: rgba(232,145,91,0.16); color: var(--primary); }
+
+  /* two-col helper */
+  .two { display:grid; grid-template-columns: 1fr 1fr; gap: var(--s4); }
+  @media (max-width:560px){ .two{ grid-template-columns:1fr; } }
+
+  /* motion demo */
+  .motion-card { transition: transform .26s cubic-bezier(.2,.7,.2,1), box-shadow .26s ease; cursor:pointer; }
+  .motion-card:hover { transform: translateY(-4px); box-shadow: 0 18px 40px -22px rgba(0,0,0,0.8); }
+  @keyframes breathe { 0%,100%{ transform:scale(1); opacity:.9; } 50%{ transform:scale(1.04); opacity:1; } }
+  .breathing { animation: breathe 4.2s ease-in-out infinite; transform-origin:center; }
+  @media (prefers-reduced-motion: reduce){
+    html{ scroll-behavior:auto; }
+    .breathing, .ringspin { animation:none !important; }
+    .motion-card:hover{ transform:none; }
+    .btn-primary:hover{ transform:none; }
+  }
+  .a11y-grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(220px,1fr)); gap: var(--s4); }
+  footer.kit { grid-column:1/-1; border-top:1px solid var(--border); padding: var(--s8) var(--s8) var(--s12); color: var(--textMuted); font-size:13px; display:flex; justify-content:space-between; flex-wrap:wrap; gap: var(--s4); }
+</style>
+</head>
+<body>
+
+<!-- reusable SVG defs (dial gradient) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="dialGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f0a572"/>
+      <stop offset="1" stop-color="#e8915b"/>
+    </linearGradient>
+  </defs>
+</svg>
+
+<div class="layout">
+
+  <!-- ───────────────────────── COVER ───────────────────────── -->
+  <header class="cover">
+    <div class="dialhero" aria-hidden="true">
+      <svg width="560" height="560" viewBox="0 0 560 560">
+        <circle cx="280" cy="280" r="220" fill="none" stroke="#2c2722" stroke-width="2"/>
+        <circle cx="280" cy="280" r="220" fill="none" stroke="url(#dialGrad)" stroke-width="14" stroke-linecap="round"
+                stroke-dasharray="1382" stroke-dashoffset="430" transform="rotate(-90 280 280)"/>
+      </svg>
+    </div>
+    <div class="inner">
+      <div class="eyebrow">Design Guide · v1 · 2026</div>
+      <h1 style="margin-top:18px">Te<em>m</em>po</h1>
+      <p class="tag">A focus timer that protects one block of deep work at a time.</p>
+      <div class="meta">
+        <div>Product<b>Tempo</b></div>
+        <div>Platform<b>iOS · phone-first</b></div>
+        <div>Mode<b>New build</b></div>
+        <div>Aesthetic<b>A well-lit desk at dusk</b></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ───────────────────────── TOC ───────────────────────── -->
+  <nav class="toc">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 40 40" aria-hidden="true">
+        <circle cx="20" cy="20" r="16" fill="none" stroke="#2c2722" stroke-width="3"/>
+        <circle cx="20" cy="20" r="16" fill="none" stroke="#e8915b" stroke-width="3" stroke-linecap="round" stroke-dasharray="100" stroke-dashoffset="36" transform="rotate(-90 20 20)"/>
+        <circle cx="20" cy="20" r="3" fill="#e8915b"/>
+      </svg>
+      <span class="name">Tempo</span>
+    </div>
+    <ol>
+      <li><a href="#north-star">North Star</a></li>
+      <li><a href="#principles">Design Principles</a></li>
+      <li><a href="#color">Color System</a></li>
+      <li><a href="#type">Typography</a></li>
+      <li><a href="#spacing">Spacing &amp; Layout</a></li>
+      <li><a href="#icons">Icons, Radius &amp; Shadow</a></li>
+      <li><a href="#components">Component Library</a></li>
+      <li><a href="#screens">Screen Mockups</a></li>
+      <li><a href="#motion">Motion &amp; Interaction</a></li>
+      <li><a href="#a11y">Accessibility</a></li>
+    </ol>
+  </nav>
+
+  <!-- ───────────────────────── MAIN ───────────────────────── -->
+  <main class="content">
+
+    <!-- 1 · NORTH STAR -->
+    <section id="north-star">
+      <div class="sec-head"><span class="sec-num">01</span><div><h2>Design North Star</h2></div></div>
+      <div class="card" style="border-radius:var(--r-featured); padding: clamp(28px,5vw,52px)">
+        <p style="font-family:'Fraunces',serif; font-size: clamp(24px,3.6vw,40px); font-weight:400; line-height:1.25; letter-spacing:-0.01em">
+          Tempo gets out of the way so the work can happen — it is
+          <span style="color:var(--primary)">a deep breath, not a stopwatch.</span>
+        </p>
+        <p class="sec-sub" style="margin-top:24px">
+          Every decision answers one question: does this help the user commit to a single block of focus, or does it ask for attention the work needs more? When in doubt, we remove.
+        </p>
+      </div>
+    </section>
+
+    <!-- 2 · PRINCIPLES -->
+    <section id="principles">
+      <div class="sec-head"><span class="sec-num">02</span><div><h2>Design Principles</h2><p class="sec-sub">Five commitments that keep Tempo small on purpose.</p></div></div>
+      <div class="principles">
+        <div class="card principle">
+          <div class="ic">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#e8915b" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          </div>
+          <h3>One thing at a time</h3>
+          <p>The screen only shows what the current moment needs. No projects, no tags, no second task waiting in the wings.</p>
+        </div>
+        <div class="card principle">
+          <div class="ic">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6b9b8a" stroke-width="1.8" stroke-linecap="round"><path d="M4 12h16M9 7l-5 5 5 5"/><path d="M20 5v14" opacity=".4"/></svg>
+          </div>
+          <h3>Calm over urgent</h3>
+          <p>Warmth, soft motion, and quiet color. Nothing flashes, buzzes, or competes for the attention the work deserves.</p>
+        </div>
+        <div class="card principle">
+          <div class="ic">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#e8915b" stroke-width="1.8" stroke-linecap="round"><path d="M5 13l4 4L19 7"/></svg>
+          </div>
+          <h3>Begin in one tap</h3>
+          <p>Starting a block never costs more than a single, obvious action. We log automatically and let review be optional.</p>
+        </div>
+        <div class="card principle">
+          <div class="ic">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6b9b8a" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><circle cx="12" cy="12" r="4"/></svg>
+          </div>
+          <h3>Review, never compete</h3>
+          <p>Stats reflect, they don't rank. No streak confetti, no badges, no leaderboard — focus is not a performance.</p>
+        </div>
+        <div class="card principle">
+          <div class="ic">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#e8915b" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 9h6v6H9z" opacity=".5"/></svg>
+          </div>
+          <h3>Warm, not clinical</h3>
+          <p>A paper-and-dusk palette over cold blue-gray. Tempo should feel like a desk lamp at 8pm, not a spreadsheet at noon.</p>
+        </div>
+      </div>
+      <ul class="rules" style="margin-top:var(--s6)">
+        <li><span class="k k-always">ALWAYS</span><span>Default to the calmest option: fewer elements, softer motion, lower contrast on secondary information.</span></li>
+        <li><span class="k k-never">NEVER</span><span>Gamify focus — no streak confetti, badges, leaderboards, or "you beat yesterday" framing.</span></li>
+        <li><span class="k k-must">MUST</span><span>Keep the running timer to a single primary action on screen so deep work is never interrupted by choice.</span></li>
+      </ul>
+    </section>
+
+    <!-- 3 · COLOR -->
+    <section id="color">
+      <div class="sec-head"><span class="sec-num">03</span><div><h2>Color System</h2><p class="sec-sub">A warm near-black base, one terracotta accent, and a single sage secondary. Dark-first because Tempo lives in dim rooms and late hours.</p></div></div>
+
+      <div class="eyebrow" style="margin-bottom:12px">Surfaces &amp; text</div>
+      <div class="swatches">
+        <div class="swatch"><div class="chip" style="background:#14110f"></div><div class="body"><div class="nm">bg</div><div class="hx">#14110f</div><div class="use">App canvas — the dusk near-black.</div></div></div>
+        <div class="swatch"><div class="chip" style="background:#1e1a17"></div><div class="body"><div class="nm">surface</div><div class="hx">#1e1a17</div><div class="use">Cards, sheets, raised panels.</div></div></div>
+        <div class="swatch"><div class="chip" style="background:#28231e"></div><div class="body"><div class="nm">surfaceHover</div><div class="hx">#28231e</div><div class="use">Pressed / hover states.</div></div></div>
+        <div class="swatch"><div class="chip" style="background:#2c2722"></div><div class="body"><div class="nm">border</div><div class="hx">#2c2722</div><div class="use">Hairline separators.</div></div></div>
+        <div class="swatch"><div class="chip" style="background:#f5efe6"></div><div class="body"><div class="nm">textPrimary</div><div class="hx">#f5efe6</div><div class="use">Headlines &amp; primary text. 13.9:1 on bg.</div></div></div>
+        <div class="swatch"><div class="chip" style="background:#a89e92"></div><div class="body"><div class="nm">textSecondary</div><div class="hx">#a89e92</div><div class="use">Supporting copy. 6.4:1 on bg.</div></div></div>
+        <div class="swatch"><div class="chip" style="background:#8f857a"></div><div class="body"><div class="nm">textMuted</div><div class="hx">#8f857a</div><div class="use">Captions, timestamps, metadata. Clears AA (4.8:1).</div></div></div>
+      </div>
+
+      <div class="eyebrow" style="margin:24px 0 12px">Brand &amp; semantic</div>
+      <div class="swatches">
+        <div class="swatch"><div class="chip" style="background:#e8915b"></div><div class="body"><div class="nm">primary</div><div class="hx">#e8915b</div><div class="use">Terracotta — the dial, primary CTA, active tab.</div></div></div>
+        <div class="swatch"><div class="chip" style="background:#f0a572"></div><div class="body"><div class="nm">primaryHover</div><div class="hx">#f0a572</div><div class="use">Pressed / focused primary.</div></div></div>
+        <div class="swatch"><div class="chip" style="background:#6b9b8a"></div><div class="body"><div class="nm">accent</div><div class="hx">#6b9b8a</div><div class="use">Sage — completion, gentle highlights.</div></div></div>
+        <div class="swatch"><div class="chip" style="background:#7fab9a"></div><div class="body"><div class="nm">accentHover</div><div class="hx">#7fab9a</div><div class="use">Pressed accent.</div></div></div>
+        <div class="swatch"><div class="chip" style="background:#6b9b8a"></div><div class="body"><div class="nm">success</div><div class="hx">#6b9b8a</div><div class="use">A finished block — calm, never a victory green.</div></div></div>
+        <div class="swatch"><div class="chip" style="background:#e8b15b"></div><div class="body"><div class="nm">warning</div><div class="hx">#e8b15b</div><div class="use">Honey amber — gentle attention.</div></div></div>
+        <div class="swatch"><div class="chip" style="background:#d4684f"></div><div class="body"><div class="nm">error</div><div class="hx">#d4684f</div><div class="use">Warm clay-red — errors that still feel human.</div></div></div>
+      </div>
+
+      <div class="card" style="margin-top:var(--s6); display:flex; gap:var(--s6); align-items:center; flex-wrap:wrap">
+        <div style="flex:1; min-width:240px">
+          <h3 style="font-size:17px; margin-bottom:8px">Contrast notes</h3>
+          <p style="color:var(--textSecondary); font-size:14px">Body text on <code style="font-family:'JetBrains Mono';color:var(--primary)">bg</code> clears WCAG AA comfortably (primary 13.9:1, secondary 6.4:1). <code style="font-family:'JetBrains Mono';color:var(--primary)">textMuted</code> was darkened to #8f857a so captions and timestamps also clear AA (4.8:1) — no informational text sits below the 4.5:1 floor. Terracotta on the near-black background reads at 5.6:1 — fine for the dial and large labels, while small text sits <em>on</em> the terracotta button (dark ink on amber) to stay legible.</p>
+        </div>
+        <div style="display:flex; gap:12px; flex-wrap:wrap">
+          <span class="pill" style="background:#e8915b;color:#1a120c">Aa on primary</span>
+          <span class="pill" style="background:#1e1a17;color:#f5efe6;border:1px solid var(--border)">Aa on surface</span>
+          <span class="pill" style="background:#6b9b8a;color:#10201b">Aa on accent</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 · TYPOGRAPHY -->
+    <section id="type">
+      <div class="sec-head"><span class="sec-num">04</span><div><h2>Typography</h2><p class="sec-sub">A serif with warmth for headings, a quiet sans for the body, and mono for time. Fraunces carries the personality; Inter never raises its voice.</p></div></div>
+      <div class="two" style="margin-bottom:var(--s6)">
+        <div class="card">
+          <div class="eyebrow">Heading · Fraunces</div>
+          <p style="font-family:'Fraunces',serif; font-size:40px; font-weight:500; margin-top:10px; line-height:1.05">Begin the block.</p>
+          <p style="color:var(--textSecondary); font-size:13px; margin-top:10px">Optical-size variable serif. Weights 400 / 500 / 600. Used for screen titles, the stats hero number, and emotional moments.</p>
+        </div>
+        <div class="card">
+          <div class="eyebrow">Body · Inter &nbsp;·&nbsp; Mono · JetBrains Mono</div>
+          <p style="font-family:'Inter',sans-serif; font-size:18px; margin-top:10px">Pick one thing. Set a tempo. Let the rest fade.</p>
+          <p style="font-family:'JetBrains Mono',monospace; font-size:22px; margin-top:10px; color:var(--primary)">24 : 00</p>
+          <p style="color:var(--textSecondary); font-size:13px; margin-top:10px">Inter 400 / 500 / 600 for UI. Mono only for durations &amp; counts — numbers that should feel like a clock, not prose.</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="eyebrow" style="margin-bottom:12px">Type scale</div>
+        <div class="typerow"><span class="lbl">Display / 56·600</span><div class="spec" style="font-family:'Fraunces';font-size:56px;font-weight:600;line-height:1">Tempo</div></div>
+        <div class="typerow"><span class="lbl">Title / 28·600</span><div class="spec" style="font-family:'Fraunces';font-size:28px;font-weight:600">Sessions this week</div></div>
+        <div class="typerow"><span class="lbl">Heading / 20·500</span><div class="spec" style="font-family:'Fraunces';font-size:20px;font-weight:500">Draft the Q3 narrative</div></div>
+        <div class="typerow"><span class="lbl">Body / 16·400</span><div class="spec" style="font-family:'Inter';font-size:16px">A calm log of completed focus blocks, grouped by day.</div></div>
+        <div class="typerow"><span class="lbl">Label / 14·500</span><div class="spec" style="font-family:'Inter';font-size:14px;font-weight:500">Default focus length</div></div>
+        <div class="typerow"><span class="lbl">Caption / 12·400</span><div class="spec" style="font-family:'Inter';font-size:12px;color:var(--textMuted)">Yesterday · 4:10 PM</div></div>
+        <div class="typerow" style="border-bottom:none"><span class="lbl">Mono / 16·500</span><div class="spec" style="font-family:'JetBrains Mono';font-size:16px;color:var(--primary)">04:32:11</div></div>
+      </div>
+    </section>
+
+    <!-- 5 · SPACING -->
+    <section id="spacing">
+      <div class="sec-head"><span class="sec-num">05</span><div><h2>Spacing &amp; Layout</h2><p class="sec-sub">A 4-based scale with generous defaults. Tempo earns its calm with whitespace — when unsure, add a step, don't remove one.</p></div></div>
+      <div class="two">
+        <div class="card">
+          <div class="eyebrow" style="margin-bottom:12px">Scale &amp; applied use</div>
+          <div class="spacerow"><span class="val">4 · xs</span><div class="spacebar" style="width:4px"></div><span class="ctx">icon-to-label nudges</span></div>
+          <div class="spacerow"><span class="val">8 · sm</span><div class="spacebar" style="width:8px"></div><span class="ctx">chip padding, tight stacks</span></div>
+          <div class="spacerow"><span class="val">12 · md</span><div class="spacebar" style="width:12px"></div><span class="ctx">list-row gaps</span></div>
+          <div class="spacerow"><span class="val">16 · base</span><div class="spacebar" style="width:16px"></div><span class="ctx">default element gap</span></div>
+          <div class="spacerow"><span class="val">24 · lg</span><div class="spacebar" style="width:24px"></div><span class="ctx">card padding, section inner</span></div>
+          <div class="spacerow"><span class="val">32 · xl</span><div class="spacebar" style="width:32px"></div><span class="ctx">screen edge breathing room</span></div>
+          <div class="spacerow"><span class="val">48 · 2xl</span><div class="spacebar" style="width:48px;height:16px"></div><span class="ctx">around the timer dial</span></div>
+        </div>
+        <div class="card">
+          <div class="eyebrow" style="margin-bottom:12px">Layout rules</div>
+          <ul style="list-style:none; display:grid; gap:14px; font-size:14px; color:var(--textSecondary)">
+            <li><b style="color:var(--textPrimary)">Screen gutters:</b> 24px on phone, never less than 16.</li>
+            <li><b style="color:var(--textPrimary)">One focal point:</b> each screen has a single dominant element (the dial, the hero number) with everything else stepped down.</li>
+            <li><b style="color:var(--textPrimary)">Vertical rhythm:</b> stack content top-down; let the bottom third stay open so the thumb and the eye both rest.</li>
+            <li><b style="color:var(--textPrimary)">Lists breathe:</b> 12–16px row gaps with hairline dividers, not boxed cards, to keep logs quiet.</li>
+          </ul>
+          <ul class="rules" style="margin-top:16px">
+            <li><span class="k k-always">ALWAYS</span><span>Snap to the 4px scale — no 5, 7, or 13px one-offs.</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6 · ICONS / RADIUS / SHADOW -->
+    <section id="icons">
+      <div class="sec-head"><span class="sec-num">06</span><div><h2>Iconography, Radius &amp; Shadow</h2><p class="sec-sub">Thin, rounded line icons. Soft corners everywhere. Shadows are felt, not seen.</p></div></div>
+      <div class="specgrid">
+        <div class="card">
+          <h3>Icon style</h3>
+          <div style="display:flex; gap:18px; flex-wrap:wrap; color:var(--textPrimary); margin-top:8px">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 5v14l11-7z"/></svg>
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 17l6-6 4 4 8-8"/></svg>
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"/></svg>
+          </div>
+          <p style="color:var(--textSecondary); font-size:13px; margin-top:14px">1.8px stroke, round caps &amp; joins, 24px grid. Outline only — no filled glyphs except the active tab dot.</p>
+        </div>
+        <div class="card">
+          <h3>Radius scale</h3>
+          <div class="radius-demo" style="margin-top:8px">
+            <div class="radius-box" style="border-radius:12px">12</div>
+            <div class="radius-box" style="border-radius:16px">16</div>
+            <div class="radius-box" style="border-radius:22px">20–24</div>
+            <div class="radius-box" style="border-radius:999px; width:96px">999</div>
+          </div>
+          <p style="color:var(--textSecondary); font-size:13px; margin-top:14px">12 compact (inputs, chips) · 16 standard (rows, sheets) · 20–24 featured (cards, modals) · 999 pills &amp; the timer dial.</p>
+        </div>
+        <div class="card">
+          <h3>Shadow / elevation</h3>
+          <div style="display:flex; gap:18px; flex-wrap:wrap; margin-top:12px">
+            <div style="width:84px;height:64px;border-radius:16px;background:var(--surface);box-shadow:0 1px 0 rgba(255,255,255,0.03) inset"></div>
+            <div style="width:84px;height:64px;border-radius:16px;background:var(--surface);box-shadow:0 8px 22px -14px rgba(0,0,0,0.7)"></div>
+            <div style="width:84px;height:64px;border-radius:16px;background:var(--surface);box-shadow:0 20px 44px -22px rgba(0,0,0,0.85)"></div>
+          </div>
+          <p style="color:var(--textSecondary); font-size:13px; margin-top:14px">Flat → sheet → modal. Shadows are deep and diffuse, never tight or dark-ringed. The only "glow" is the warm dial wash.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7 · COMPONENTS -->
+    <section id="components">
+      <div class="sec-head"><span class="sec-num">07</span><div><h2>Component Library</h2><p class="sec-sub">Every building block, in every state, drawn from the tokens above.</p></div></div>
+      <div class="specgrid">
+
+        <div class="card">
+          <h3>Buttons</h3>
+          <div style="display:flex; flex-direction:column; gap:12px">
+            <button class="btn btn-primary">Begin</button>
+            <button class="btn btn-primary" style="background:var(--primaryHover); box-shadow:0 8px 24px rgba(232,145,91,0.28)">Begin · hover</button>
+            <button class="btn btn-ghost">End early</button>
+            <button class="btn btn-quiet">Pause</button>
+            <button class="btn btn-primary" disabled>Begin · disabled</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Input · text field</h3>
+          <div style="display:flex; flex-direction:column; gap:12px">
+            <input class="input" placeholder="What are you focusing on?" />
+            <input class="input" value="Draft the Q3 narrative" style="border-color:var(--primary); box-shadow:0 0 0 3px rgba(232,145,91,0.16)" />
+            <p style="font-size:12px;color:var(--error)">Give the block a name to begin.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Badges &amp; tags</h3>
+          <div style="display:flex; gap:10px; flex-wrap:wrap">
+            <span class="badge badge-sage">✓ Completed</span>
+            <span class="badge badge-amber">In progress</span>
+            <span class="badge badge-muted">Paused</span>
+            <span class="badge badge-muted">25 min</span>
+            <span class="badge badge-sage">3-day rhythm</span>
+          </div>
+          <p style="color:var(--textSecondary); font-size:13px; margin-top:14px">Sage = done, amber = active, muted = neutral metadata. Never red unless something failed.</p>
+        </div>
+
+        <div class="card">
+          <h3>Card · session</h3>
+          <div style="background:var(--bg); border:1px solid var(--border); border-radius:16px; padding:16px; display:flex; gap:12px; align-items:center">
+            <svg width="34" height="34" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="#2c2722" stroke-width="3"/><circle cx="18" cy="18" r="15" fill="none" stroke="#6b9b8a" stroke-width="3" stroke-linecap="round" stroke-dasharray="94" stroke-dashoffset="0" transform="rotate(-90 18 18)"/></svg>
+            <div><div style="font-size:14.5px;font-weight:500">Draft the Q3 narrative</div><div style="font-size:12px;color:var(--textMuted)">Today · 9:12 AM</div></div>
+            <span style="margin-left:auto; font-family:'JetBrains Mono'; font-size:13px; color:var(--textSecondary)">50:00</span>
+          </div>
+        </div>
+
+        <div class="card" style="grid-column: span 1">
+          <h3>Timer dial</h3>
+          <div class="dial-demo" style="margin-top:8px">
+            <svg width="180" height="180" viewBox="0 0 200 200" aria-label="Focus dial, 41 minutes remaining">
+              <circle cx="100" cy="100" r="86" fill="none" stroke="#2c2722" stroke-width="10"/>
+              <circle class="ringspin" cx="100" cy="100" r="86" fill="none" stroke="url(#dialGrad)" stroke-width="10" stroke-linecap="round" stroke-dasharray="540" stroke-dashoffset="150" transform="rotate(-90 100 100)"/>
+              <text x="100" y="96" text-anchor="middle" font-family="JetBrains Mono" font-size="34" fill="#f5efe6">41:00</text>
+              <text x="100" y="122" text-anchor="middle" font-family="Inter" font-size="12" fill="#a89e92">remaining</text>
+            </svg>
+          </div>
+          <p style="color:var(--textSecondary); font-size:13px; margin-top:8px">The signature element. A 999-radius ring that depletes counter-clockwise; mono time at center; sage on completion.</p>
+        </div>
+
+        <div class="card">
+          <h3>Tab bar</h3>
+          <div class="tabbar" style="border-radius:16px; border:1px solid var(--border); margin-top:8px">
+            <div class="tab active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 1.5" stroke-linecap="round"/></svg>Timer</div>
+            <div class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 6h14M5 12h14M5 18h9"/></svg>Sessions</div>
+            <div class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 18l5-5 4 4 7-7"/></svg>Stats</div>
+            <div class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2" stroke-linecap="round"/></svg>Settings</div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 8 · SCREEN MOCKUPS -->
+    <section id="screens">
+      <div class="sec-head"><span class="sec-num">08</span><div><h2>Screen Mockups</h2><p class="sec-sub">Four screens at 375px, with real content from one continuous work session. This is the app.</p></div></div>
+
+      <div class="phones">
+
+        <!-- ── SCREEN 1: TIMER · IDLE ── -->
+        <div class="phone-wrap">
+          <div class="phone">
+            <div class="notch"></div>
+            <div class="statusbar"><span>8:14</span><span class="icons">▴ &nbsp; ▮▮▮ &nbsp; 82%</span></div>
+            <div class="screen">
+              <div class="screen-scroll">
+                <div class="topnav"><span class="h">Today</span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#a89e92" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2" stroke-linecap="round"/></svg></div>
+
+                <div style="text-align:center; margin-top:8px">
+                  <input class="input" value="Draft the Q3 narrative" style="text-align:center; border-radius:999px; font-weight:500; background:var(--surface)" readonly />
+                </div>
+
+                <div style="display:flex; justify-content:center; margin:36px 0 28px">
+                  <svg width="230" height="230" viewBox="0 0 200 200" aria-label="Idle dial, 50 minutes set">
+                    <circle cx="100" cy="100" r="88" fill="none" stroke="#2c2722" stroke-width="9"/>
+                    <circle cx="100" cy="100" r="88" fill="none" stroke="url(#dialGrad)" stroke-width="9" stroke-linecap="round" stroke-dasharray="553" stroke-dashoffset="0" transform="rotate(-90 100 100)"/>
+                    <text x="100" y="94" text-anchor="middle" font-family="JetBrains Mono" font-size="42" fill="#f5efe6">50:00</text>
+                    <text x="100" y="122" text-anchor="middle" font-family="Inter" font-size="13" fill="#a89e92">focus block</text>
+                  </svg>
+                </div>
+
+                <div style="display:flex; justify-content:center; gap:10px; margin-bottom:20px">
+                  <span class="badge badge-muted">25</span>
+                  <span class="badge badge-amber">50</span>
+                  <span class="badge badge-muted">90</span>
+                </div>
+
+                <button class="btn btn-primary" style="width:100%; font-size:17px">Begin</button>
+              </div>
+              <div class="tabbar">
+                <div class="tab active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 1.5" stroke-linecap="round"/></svg>Timer</div>
+                <div class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 6h14M5 12h14M5 18h9"/></svg>Sessions</div>
+                <div class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 18l5-5 4 4 7-7"/></svg>Stats</div>
+                <div class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2" stroke-linecap="round"/></svg>Settings</div>
+              </div>
+            </div>
+          </div>
+          <p class="scr-cap"><b>Timer · idle.</b> One task field, one dial, one button.</p>
+          <div class="annos">
+            <div class="anno"><span class="dot"></span><span><b>Begin is the only color.</b> Terracotta appears once — the eye knows exactly where to go.</span></div>
+            <div class="anno"><span class="dot"></span><span><b>Length presets are quiet chips,</b> pre-filled from Settings so the common path is zero taps.</span></div>
+          </div>
+        </div>
+
+        <!-- ── SCREEN 2: TIMER · RUNNING ── -->
+        <div class="phone-wrap">
+          <div class="phone">
+            <div class="notch"></div>
+            <div class="statusbar"><span>8:23</span><span class="icons">▴ &nbsp; ▮▮▮ &nbsp; 81%</span></div>
+            <div class="screen">
+              <div class="screen-scroll" style="display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; padding-bottom:80px">
+                <div class="eyebrow breathing" style="color:var(--primary); margin-bottom:6px">● Focusing</div>
+                <div style="font-family:'Fraunces',serif; font-size:19px; font-weight:500; margin-bottom:32px; color:var(--textPrimary)">Draft the Q3 narrative</div>
+
+                <svg width="264" height="264" viewBox="0 0 200 200" aria-label="Running dial, 41 minutes 18 seconds remaining">
+                  <circle cx="100" cy="100" r="90" fill="none" stroke="#2c2722" stroke-width="8"/>
+                  <circle class="ringspin" cx="100" cy="100" r="90" fill="none" stroke="url(#dialGrad)" stroke-width="8" stroke-linecap="round" stroke-dasharray="565" stroke-dashoffset="135" transform="rotate(-90 100 100)"/>
+                  <text x="100" y="98" text-anchor="middle" font-family="JetBrains Mono" font-size="40" fill="#f5efe6">41:18</text>
+                  <text x="100" y="124" text-anchor="middle" font-family="Inter" font-size="12" fill="#8f857a">of 50:00</text>
+                </svg>
+
+                <div style="display:flex; gap:14px; margin-top:40px; align-items:center">
+                  <button class="btn btn-quiet" style="min-width:120px">Pause</button>
+                  <button class="btn btn-ghost">End</button>
+                </div>
+              </div>
+              <div class="tabbar" style="opacity:.35; pointer-events:none">
+                <div class="tab active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 1.5" stroke-linecap="round"/></svg>Timer</div>
+                <div class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 6h14M5 12h14M5 18h9"/></svg>Sessions</div>
+                <div class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 18l5-5 4 4 7-7"/></svg>Stats</div>
+                <div class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2" stroke-linecap="round"/></svg>Settings</div>
+              </div>
+            </div>
+          </div>
+          <p class="scr-cap"><b>Timer · running.</b> Everything else fades. This is the aha moment.</p>
+          <div class="annos">
+            <div class="anno"><span class="dot"></span><span><b>The UI simplifies on Begin:</b> task field collapses to a single line, presets vanish, the tab bar dims to discourage wandering.</span></div>
+            <div class="anno"><span class="dot"></span><span><b>"Focusing" gently breathes</b> (4.2s) — the only motion, a sign of life without demanding a glance.</span></div>
+          </div>
+        </div>
+
+        <!-- ── SCREEN 3: SESSIONS ── -->
+        <div class="phone-wrap">
+          <div class="phone">
+            <div class="notch"></div>
+            <div class="statusbar"><span>5:47</span><span class="icons">▴ &nbsp; ▮▮▮ &nbsp; 64%</span></div>
+            <div class="screen">
+              <div class="screen-scroll">
+                <div class="topnav"><span class="h">Sessions</span><span class="badge badge-muted">14 this week</span></div>
+
+                <div class="daygroup">Today · 2h 40m</div>
+                <div class="session-row">
+                  <svg class="ring" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="#2c2722" stroke-width="3"/><circle cx="18" cy="18" r="15" fill="none" stroke="#6b9b8a" stroke-width="3" stroke-linecap="round" stroke-dasharray="94" stroke-dashoffset="0" transform="rotate(-90 18 18)"/></svg>
+                  <div><div class="t">Draft the Q3 narrative</div><div class="m">8:23 AM · completed</div></div>
+                  <span class="dur">50:00</span>
+                </div>
+                <div class="session-row">
+                  <svg class="ring" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="#2c2722" stroke-width="3"/><circle cx="18" cy="18" r="15" fill="none" stroke="#6b9b8a" stroke-width="3" stroke-linecap="round" stroke-dasharray="94" stroke-dashoffset="0" transform="rotate(-90 18 18)"/></svg>
+                  <div><div class="t">Review pull requests</div><div class="m">11:05 AM · completed</div></div>
+                  <span class="dur">25:00</span>
+                </div>
+                <div class="session-row">
+                  <svg class="ring" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="#2c2722" stroke-width="3"/><circle cx="18" cy="18" r="15" fill="none" stroke="#e8915b" stroke-width="3" stroke-linecap="round" stroke-dasharray="94" stroke-dashoffset="38" transform="rotate(-90 18 18)"/></svg>
+                  <div><div class="t">Sketch onboarding cards</div><div class="m">3:12 PM · ended early</div></div>
+                  <span class="dur">32:14</span>
+                </div>
+
+                <div class="daygroup">Yesterday · 1h 55m</div>
+                <div class="session-row">
+                  <svg class="ring" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="#2c2722" stroke-width="3"/><circle cx="18" cy="18" r="15" fill="none" stroke="#6b9b8a" stroke-width="3" stroke-linecap="round" stroke-dasharray="94" stroke-dashoffset="0" transform="rotate(-90 18 18)"/></svg>
+                  <div><div class="t">Write the launch email</div><div class="m">9:40 AM · completed</div></div>
+                  <span class="dur">50:00</span>
+                </div>
+                <div class="session-row" style="border-bottom:none">
+                  <svg class="ring" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="#2c2722" stroke-width="3"/><circle cx="18" cy="18" r="15" fill="none" stroke="#6b9b8a" stroke-width="3" stroke-linecap="round" stroke-dasharray="94" stroke-dashoffset="0" transform="rotate(-90 18 18)"/></svg>
+                  <div><div class="t">Read: Deep Work, ch. 2</div><div class="m">8:10 PM · completed</div></div>
+                  <span class="dur">25:00</span>
+                </div>
+              </div>
+              <div class="tabbar">
+                <div class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 1.5" stroke-linecap="round"/></svg>Timer</div>
+                <div class="tab active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 6h14M5 12h14M5 18h9"/></svg>Sessions</div>
+                <div class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 18l5-5 4 4 7-7"/></svg>Stats</div>
+                <div class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2" stroke-linecap="round"/></svg>Settings</div>
+              </div>
+            </div>
+          </div>
+          <p class="scr-cap"><b>Sessions.</b> A reverse-chronological log, grouped by day.</p>
+          <div class="annos">
+            <div class="anno"><span class="dot"></span><span><b>Completion ring tells the story:</b> full sage = finished, partial amber = ended early. No judgment, just truth.</span></div>
+            <div class="anno"><span class="dot"></span><span><b>Day totals are subheads, not scoreboards</b> — hairline dividers keep the log quiet and scannable.</span></div>
+          </div>
+        </div>
+
+        <!-- ── SCREEN 4: STATS ── -->
+        <div class="phone-wrap">
+          <div class="phone">
+            <div class="notch"></div>
+            <div class="statusbar"><span>9:02</span><span class="icons">▴ &nbsp; ▮▮▮ &nbsp; 58%</span></div>
+            <div class="screen">
+              <div class="screen-scroll">
+                <div class="topnav"><span class="h">This week</span></div>
+
+                <div style="margin-top:6px">
+                  <div class="eyebrow">Total focus</div>
+                  <div class="stat-hero" style="color:var(--primary)">11h 20m</div>
+                  <div style="color:var(--textSecondary); font-size:13px; margin-top:2px">across 18 blocks · Mon–Sun</div>
+                </div>
+
+                <div class="bars">
+                  <div class="bar"><div class="fill" style="height:55%"></div><span class="day">M</span></div>
+                  <div class="bar"><div class="fill" style="height:80%"></div><span class="day">T</span></div>
+                  <div class="bar"><div class="fill" style="height:42%"></div><span class="day">W</span></div>
+                  <div class="bar"><div class="fill" style="height:95%"></div><span class="day">T</span></div>
+                  <div class="bar"><div class="fill" style="height:68%"></div><span class="day">F</span></div>
+                  <div class="bar"><div class="fill dim" style="height:20%"></div><span class="day">S</span></div>
+                  <div class="bar"><div class="fill dim" style="height:8%"></div><span class="day">S</span></div>
+                </div>
+
+                <div style="display:flex; gap:12px; margin-top:8px">
+                  <div style="flex:1; background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:16px">
+                    <div class="eyebrow">Rhythm</div>
+                    <div style="font-family:'Fraunces';font-size:26px;font-weight:600;margin-top:4px">5 days</div>
+                    <div style="font-size:12px;color:var(--textMuted)">focused this week</div>
+                  </div>
+                  <div style="flex:1; background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:16px">
+                    <div class="eyebrow">Best block</div>
+                    <div style="font-family:'Fraunces';font-size:26px;font-weight:600;margin-top:4px">Thu</div>
+                    <div style="font-size:12px;color:var(--textMuted)">2h 40m of focus</div>
+                  </div>
+                </div>
+
+                <p style="text-align:center; font-size:12.5px; color:var(--textMuted); margin-top:20px; font-style:italic">A quiet week of good work. Tap a bar to see its sessions.</p>
+              </div>
+              <div class="tabbar">
+                <div class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 1.5" stroke-linecap="round"/></svg>Timer</div>
+                <div class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 6h14M5 12h14M5 18h9"/></svg>Sessions</div>
+                <div class="tab active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 18l5-5 4 4 7-7"/></svg>Stats</div>
+                <div class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2" stroke-linecap="round"/></svg>Settings</div>
+              </div>
+            </div>
+          </div>
+          <p class="scr-cap"><b>Stats · weekly.</b> Reflective, not competitive.</p>
+          <div class="annos">
+            <div class="anno"><span class="dot"></span><span><b>"Rhythm," not "streak."</b> Days missed dim, they don't break anything — there is nothing to lose, only to notice.</span></div>
+            <div class="anno"><span class="dot"></span><span><b>Soft language closes the screen</b> ("a quiet week of good work") — the app reassures rather than ranks.</span></div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 9 · MOTION -->
+    <section id="motion">
+      <div class="sec-head"><span class="sec-num">09</span><div><h2>Motion &amp; Interaction</h2><p class="sec-sub">Motion is exhale, not energy. Slow, soft easing; nothing snaps or bounces.</p></div></div>
+      <div class="specgrid">
+        <div class="card motion-card">
+          <h3>Begin → focus transition</h3>
+          <p style="color:var(--textSecondary); font-size:14px">On Begin, the idle UI cross-fades over 400ms with a gentle <code style="font-family:'JetBrains Mono';color:var(--primary)">cubic-bezier(.2,.7,.2,1)</code>. Presets and chrome fade to 35%, the dial scales up 6%. The screen quiets down rather than switching.</p>
+          <p style="font-size:12px;color:var(--textMuted);margin-top:10px">Hover this card to feel the lift easing →</p>
+        </div>
+        <div class="card">
+          <h3>The dial</h3>
+          <div style="display:flex; justify-content:center; margin:8px 0">
+            <svg width="120" height="120" viewBox="0 0 120 120" class="breathing">
+              <circle cx="60" cy="60" r="50" fill="none" stroke="#2c2722" stroke-width="7"/>
+              <circle cx="60" cy="60" r="50" fill="none" stroke="url(#dialGrad)" stroke-width="7" stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="90" transform="rotate(-90 60 60)"/>
+            </svg>
+          </div>
+          <p style="color:var(--textSecondary); font-size:14px">Depletes linearly over the block — no ticking, no per-second redraw the eye can catch. At completion it fills sage and breathes once, slowly.</p>
+        </div>
+        <div class="card">
+          <h3>Reduced motion</h3>
+          <p style="color:var(--textSecondary); font-size:14px"><code style="font-family:'JetBrains Mono';color:var(--primary)">prefers-reduced-motion</code> is honored everywhere: the breathing pause stops, the dial updates without animation, transitions become instant cross-fades. Calm should never cost comfort.</p>
+          <ul class="rules" style="margin-top:14px">
+            <li><span class="k k-must">MUST</span><span>Respect reduced-motion — disable breathing, scaling, and parallax.</span></li>
+          </ul>
+        </div>
+      </div>
+      <ul class="rules" style="margin-top:var(--s4)">
+        <li><span class="k k-always">ALWAYS</span><span>Use slow, eased motion (260–400ms, soft ease-out). Transitions should feel like a held breath releasing.</span></li>
+        <li><span class="k k-never">NEVER</span><span>Bounce, spring hard, flash, or animate to celebrate — completion is a quiet sage fill, not confetti.</span></li>
+      </ul>
+    </section>
+
+    <!-- 10 · ACCESSIBILITY -->
+    <section id="a11y">
+      <div class="sec-head"><span class="sec-num">10</span><div><h2>Accessibility</h2><p class="sec-sub">Calm is for everyone. Contrast, touch, and motion all hold to a verifiable bar.</p></div></div>
+      <div class="a11y-grid">
+        <div class="card">
+          <div class="ic" style="width:40px;height:40px;border-radius:12px;background:var(--surfaceHover);display:flex;align-items:center;justify-content:center;margin-bottom:12px">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6b9b8a" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="#6b9b8a"/></svg>
+          </div>
+          <h3 style="font-size:16px;margin-bottom:6px">Contrast</h3>
+          <p style="color:var(--textSecondary);font-size:14px">Primary text 13.9:1, secondary 6.4:1 — both clear WCAG AA. <code style="font-family:'JetBrains Mono';color:var(--primary)">textMuted</code> is for large/decorative text only.</p>
+        </div>
+        <div class="card">
+          <div class="ic" style="width:40px;height:40px;border-radius:12px;background:var(--surfaceHover);display:flex;align-items:center;justify-content:center;margin-bottom:12px">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#e8915b" stroke-width="1.8"><rect x="6" y="3" width="12" height="18" rx="3"/><path d="M11 6h2"/></svg>
+          </div>
+          <h3 style="font-size:16px;margin-bottom:6px">Touch targets</h3>
+          <p style="color:var(--textSecondary);font-size:14px">Every tappable element is ≥ 44×44px. Buttons run a 48px min-height; the dial and tab items are oversized by design.</p>
+        </div>
+        <div class="card">
+          <div class="ic" style="width:40px;height:40px;border-radius:12px;background:var(--surfaceHover);display:flex;align-items:center;justify-content:center;margin-bottom:12px">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6b9b8a" stroke-width="1.8" stroke-linecap="round"><path d="M4 12h6M14 12h6M12 4v6M12 14v6"/></svg>
+          </div>
+          <h3 style="font-size:16px;margin-bottom:6px">Reduced motion</h3>
+          <p style="color:var(--textSecondary);font-size:14px">The OS preference disables the breathing dial and all transitions. Time is never conveyed by motion alone — the mono count is always present.</p>
+        </div>
+        <div class="card">
+          <div class="ic" style="width:40px;height:40px;border-radius:12px;background:var(--surfaceHover);display:flex;align-items:center;justify-content:center;margin-bottom:12px">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#e8915b" stroke-width="1.8" stroke-linecap="round"><path d="M3 11l18-5v12L3 13z"/><path d="M9 14v4"/></svg>
+          </div>
+          <h3 style="font-size:16px;margin-bottom:6px">Screen readers &amp; color</h3>
+          <p style="color:var(--textSecondary);font-size:14px">The dial carries an <code style="font-family:'JetBrains Mono';color:var(--primary)">aria-label</code> with time remaining. State (completed / ended early) is shown by text + ring, never by color alone.</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="kit">
+    <span>Tempo — Design Guide v1 · 2026 · A worked example for design-guide-kit.</span>
+    <span style="font-family:'JetBrains Mono';color:var(--textSecondary)">Fraunces · Inter · JetBrains Mono</span>
+  </footer>
+
+</div>
+</body>
+</html>
